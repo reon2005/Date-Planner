@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>একটা Date হবে? 💗</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+:root{--pink:#d94d83;--deep:#a92d60;--soft:#fff0f6;--ink:#583647}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,"Noto Serif Bengali",serif;color:var(--ink);background:radial-gradient(circle at 15% 10%,#ffe2ee,transparent 32%),linear-gradient(135deg,#fff8fb,#ffeaf2);display:grid;place-items:center;padding:22px;overflow-x:hidden}
+.card{width:min(100%,650px);background:#fffdfd;border:1px solid #f8d7e4;border-radius:28px;padding:clamp(24px,6vw,48px);box-shadow:0 18px 55px #b84b7620;text-align:center;position:relative}
+.eyebrow{font:600 12px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#c16b8e}
+h1{font-size:clamp(2rem,7vw,3.3rem);line-height:1.18;color:var(--deep);margin:16px 0}
+p{line-height:1.7;color:#866678}
+.emoji{font-size:60px;margin:5px}
+button,.btn{border:0;border-radius:999px;padding:14px 24px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px)}
+.primary{background:var(--pink);color:white;box-shadow:0 8px 18px #d94d8340}
+.secondary{background:#fff0f6;color:#a34a70;border:1px solid #f4c9da}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px;min-height:52px}
+#noBtn{position:relative}
+.hidden{display:none!important}
+.progress{display:flex;justify-content:center;gap:9px;margin-bottom:28px}
+.dot{width:9px;height:9px;border-radius:50%;background:#f3d7e2}
+.dot.active{background:var(--pink);width:25px;border-radius:20px}
+.field{text-align:left;margin:18px 0}
+label{display:block;font-size:14px;font-weight:bold;margin-bottom:8px}
+input,select{width:100%;padding:14px;border:1px solid #efd0dd;border-radius:13px;background:#fffafd;color:var(--ink);font:15px Arial,sans-serif;outline:none}
+input:focus,select:focus{border-color:var(--pink);box-shadow:0 0 0 3px #d94d8318}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:22px 0}
+.food{padding:18px 8px;border:1px solid #f2dce5;border-radius:16px;background:#fffafd;cursor:pointer;font-size:14px}
+.food span{display:block;font-size:30px;margin-bottom:8px}
+.food.selected{border:2px solid var(--pink);background:#fff0f6;color:var(--deep)}
+.note{font:12px Arial,sans-serif;color:#aa8798}
+.summary{background:#fff4f8;border-radius:18px;padding:20px;text-align:left;margin:22px 0}
+.summary p{margin:8px 0}
+#toast{min-height:22px;color:var(--deep);font-size:13px;margin-top:12px}
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.heart{position:absolute;bottom:-30px;animation:float 5s linear forwards;opacity:.75}
+@keyframes float{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+@media(max-width:430px){.grid{grid-template-columns:repeat(2,1fr)}.card{border-radius:22px}}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+<main class="card">
+  <div class="progress" aria-label="Progress"><i class="dot active"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+  <section id="step1">
+    <div class="eyebrow">A little question for you</div>
+    <div class="emoji">💌</div>
+    <h1>আমার সাথে একটা date-এ যাবে?</h1>
+    <p>একটু ভালো সময়, কিছু গল্প আর তোমার পছন্দের খাবার… sounds nice? 🌷</p>
+    <div class="actions">
+      <button class="primary" onclick="go(2)">হ্যাঁ, যাবো! 💗</button>
+      <button class="secondary" id="noBtn" onmouseenter="moveNo()" onclick="moveNo()">না 🙈</button>
+    </div>
+    <p class="note">P.S. “না” button-টা একটু shy!</p>
+  </section>
+
+  <section id="step2" class="hidden">
+    <div class="eyebrow">Step 01 · Make a plan</div>
+    <h1>কবে তুমি free?</h1>
+    <p>তোমার convenient date আর time select করো।</p>
+    <div class="field"><label for="date">Date 📅</label><input type="date" id="date"></div>
+    <div class="field"><label for="time">কয়টার সময়?</label><input type="time" id="time" value="19:00"></div>
+    <div class="actions"><button class="secondary" onclick="go(1)">Back</button><button class="primary" onclick="nextDate()">Okay, next →</button></div>
+  </section>
+
+  <section id="step3" class="hidden">
+    <div class="eyebrow">Step 02 · Food mood</div>
+    <h1>কি খেতে ইচ্ছা করছে? 🍓</h1>
+    <p>একাধিক choose করতে পারো!</p>
+    <div class="grid" id="foods">
+      <div class="food" onclick="toggleFood(this,'Pizza')"><span>🍕</span>Pizza</div>
+      <div class="food" onclick="toggleFood(this,'Sushi')"><span>🍣</span>Sushi</div>
+      <div class="food" onclick="toggleFood(this,'Burger')"><span>🍔</span>Burger</div>
+      <div class="food" onclick="toggleFood(this,'Pasta')"><span>🍝</span>Pasta</div>
+      <div class="food" onclick="toggleFood(this,'Tacos')"><span>🌮</span>Tacos</div>
+      <div class="food" onclick="toggleFood(this,'Ramen')"><span>🍜</span>Ramen</div>
+      <div class="food" onclick="toggleFood(this,'Coffee')"><span>☕</span>Coffee</div>
+      <div class="food" onclick="toggleFood(this,'Ice cream')"><span>🍦</span>Ice cream</div>
+      <div class="food" onclick="toggleFood(this,'তোমার choice')"><span>💞</span>Your choice</div>
+    </div>
+    <div class="actions"><button class="secondary" onclick="go(2)">Back</button><button class="primary" onclick="go(4)">Next →</button></div>
+  </section>
+
+  <section id="step4" class="hidden">
+    <div class="eyebrow">One last thing</div>
+    <div class="emoji">💝</div>
+    <h1>It's a date!</h1>
+    <p>তাহলে plan almost final. নিচে তোমার date details দেখে নাও।</p>
+    <div class="summary" id="summary"></div>
+    <p>“সময়মতো ready থেকো, বাকিটা আমি দেখছি!” 🚗</p>
+    <div class="actions"><button class="secondary" onclick="go(3)">Edit plan</button><button class="primary" id="sendBtn" onclick="sendPlan()">Send plan to my email 💌</button></div>
+    <div id="toast" aria-live="polite"></div>
+    <p class="note">Submit করলে date plan সরাসরি email-এ চলে যাবে।</p>
+    <button class="secondary" style="margin-top:12px" onclick="restart()">Start over ↻</button>
+  </section>
+</main>
+<script>
+// EmailJS setup: এই ৩টি value EmailJS dashboard থেকে বসাতে হবে।
+const EMAILJS_PUBLIC_KEY = "goMIxMyBuptJl_dnH";
+const EMAILJS_SERVICE_ID = "service_dsoe1up";
+const EMAILJS_TEMPLATE_ID = "template_eco3twe";
+
+let selectedFoods=[];
+if (window.emailjs && !EMAILJS_PUBLIC_KEY.startsWith("YOUR_")) {
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+}
+const today=new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
+document.getElementById('date').min=today.toISOString().slice(0,10);
+function go(n){
+  for(let i=1;i<=4;i++)document.getElementById('step'+i).classList.toggle('hidden',i!==n);
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i<n));
+  if(n===4)renderSummary();
+}
+function moveNo(){
+ const b=document.getElementById('noBtn');
+ const x=(Math.random()-.5)*230, y=(Math.random()-.5)*90;
+ b.style.transform=`translate(${x}px,${y}px)`;
+}
+function nextDate(){
+ const d=document.getElementById('date').value;
+ if(!d){alert('একটা date select করো 😊');return}
+ if(d<today.toISOString().slice(0,10)){alert('Past date হবে না 😅');return}
+ go(3);
+}
+function toggleFood(el,name){
+ el.classList.toggle('selected');
+ selectedFoods=selectedFoods.includes(name)?selectedFoods.filter(x=>x!==name):[...selectedFoods,name];
+}
+function planText(){
+ const d=document.getElementById('date').value;
+ const date=new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const t=document.getElementById('time').value;
+ const time=new Date('2000-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ return `💗 It's a date!\n📅 When: ${date}\n🕖 Time: ${time}\n🍽️ Food: ${selectedFoods.length?selectedFoods.join(', '):'তোমার choice'}\n\nতাহলে দেখা হচ্ছে! ✨`;
+}
+function renderSummary(){
+ const lines=planText().split('\n');
+ document.getElementById('summary').innerHTML=lines.map(x=>`<p>${x.replaceAll('&','&amp;').replaceAll('<','&lt;')}</p>`).join('');
+}
+async function sendPlan(){
+ const toast=document.getElementById('toast');
+ const btn=document.getElementById('sendBtn');
+ if ([EMAILJS_PUBLIC_KEY,EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID].some(v=>v.startsWith("YOUR_"))) {
+   toast.textContent='Email setup বাকি আছে। আগে EmailJS-এর তিনটি ID বসাতে হবে।';
+   return;
+ }
+ if (!window.emailjs) {
+   toast.textContent='Email service load হয়নি। Internet connection check করে আবার চেষ্টা করো।';
+   return;
+ }
+ btn.disabled=true;
+ btn.textContent='Sending...';
+ toast.textContent='তোমার date plan email-এ পাঠানো হচ্ছে…';
+ const d=document.getElementById('date').value;
+ const date=new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const t=document.getElementById('time').value;
+ const time=new Date('2000-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ const params={
+   date: date,
+   time: time,
+   food: selectedFoods.length?selectedFoods.join(', '):'তোমার choice',
+   plan: planText()
+ };
+ try{
+   await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,params);
+   toast.textContent='Sent successfully! তোমার Gmail inbox check করো 💗';
+   btn.textContent='Sent ✓';
+ }catch(err){
+   console.error(err);
+   toast.textContent='Email পাঠানো যায়নি। EmailJS settings ও internet connection check করো।';
+   btn.disabled=false;
+   btn.textContent='Try again 💌';
+ }
+}
+function restart(){
+ selectedFoods=[];document.querySelectorAll('.food').forEach(x=>x.classList.remove('selected'));
+ document.getElementById('date').value='';document.getElementById('time').value='19:00';
+ document.getElementById('noBtn').style.transform='';document.getElementById('toast').textContent='';go(1);
+}
+setInterval(()=>{const h=document.createElement('span');h.className='heart';h.textContent=['💗','💕','♡','✨'][Math.floor(Math.random()*4)];h.style.left=Math.random()*100+'%';h.style.fontSize=(14+Math.random()*18)+'px';document.getElementById('hearts').appendChild(h);setTimeout(()=>h.remove(),5000)},850);
+</script>
+</body>
+</html>
