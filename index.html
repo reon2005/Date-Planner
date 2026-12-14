@@ -3,185 +3,282 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffeaf2">
 <title>একটা Date হবে? 💗</title>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
-:root{--pink:#d94d83;--deep:#a92d60;--soft:#fff0f6;--ink:#583647}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:Georgia,"Noto Serif Bengali",serif;color:var(--ink);background:radial-gradient(circle at 15% 10%,#ffe2ee,transparent 32%),linear-gradient(135deg,#fff8fb,#ffeaf2);display:grid;place-items:center;padding:22px;overflow-x:hidden}
-.card{width:min(100%,650px);background:#fffdfd;border:1px solid #f8d7e4;border-radius:28px;padding:clamp(24px,6vw,48px);box-shadow:0 18px 55px #b84b7620;text-align:center;position:relative}
-.eyebrow{font:600 12px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#c16b8e}
-h1{font-size:clamp(2rem,7vw,3.3rem);line-height:1.18;color:var(--deep);margin:16px 0}
-p{line-height:1.7;color:#866678}
-.emoji{font-size:60px;margin:5px}
-button,.btn{border:0;border-radius:999px;padding:14px 24px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+:root{--pink:#d94d83;--deep:#a92d60;--soft:#fff0f6;--ink:#583647;--line:#f4cfdd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:Georgia,"Noto Serif Bengali",serif;color:var(--ink);background:linear-gradient(-45deg,#fff8fb,#ffe3ef,#f6e9ff,#fff1ea);background-size:300% 300%;animation:bg 14s ease infinite;display:grid;place-items:center;padding:20px;overflow-x:hidden}
+@keyframes bg{50%{background-position:100% 100%}}
+.card{width:min(100%,620px);background:#ffffffd9;backdrop-filter:blur(14px);border:1px solid #fff;border-radius:30px;padding:clamp(22px,6vw,46px);box-shadow:0 24px 70px #b84b7628;text-align:center;position:relative;z-index:1}
+.eyebrow{font:700 11px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#c16b8e}
+h1{font-size:clamp(1.8rem,7vw,3rem);line-height:1.3;color:var(--deep);margin:14px 0}
+p{line-height:1.7;color:#80586c}
+.emoji{font-size:66px;margin:6px;display:inline-block;animation:beat 1.6s ease infinite}
+@keyframes beat{15%{transform:scale(1.15)}30%{transform:scale(1)}}
+section{animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+button{font-family:inherit;border:0;border-radius:999px;padding:14px 24px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s,font-size .2s,padding .2s;touch-action:manipulation}
 button:hover{transform:translateY(-2px)}
-.primary{background:var(--pink);color:white;box-shadow:0 8px 18px #d94d8340}
-.secondary{background:#fff0f6;color:#a34a70;border:1px solid #f4c9da}
-.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px;min-height:52px}
-#noBtn{position:relative}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.65;cursor:default;transform:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.primary{background:linear-gradient(135deg,#ea6398,#c93d75);color:#fff;box-shadow:0 8px 20px #d94d8345}
+.secondary{background:var(--soft);color:#a34a70;border:1px solid var(--line)}
+.actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px;min-height:56px}
+#noBtn{transition:transform .25s ease}
 .hidden{display:none!important}
-.progress{display:flex;justify-content:center;gap:9px;margin-bottom:28px}
-.dot{width:9px;height:9px;border-radius:50%;background:#f3d7e2}
-.dot.active{background:var(--pink);width:25px;border-radius:20px}
-.field{text-align:left;margin:18px 0}
+.bar{height:6px;border-radius:9px;background:#f6dde7;margin-bottom:28px;overflow:hidden}
+.bar i{display:block;height:100%;width:25%;background:linear-gradient(90deg,#f08bb3,#c93d75);transition:width .45s}
+.field{text-align:left;margin:16px 0}
 label{display:block;font-size:14px;font-weight:bold;margin-bottom:8px}
-input,select{width:100%;padding:14px;border:1px solid #efd0dd;border-radius:13px;background:#fffafd;color:var(--ink);font:15px Arial,sans-serif;outline:none}
-input:focus,select:focus{border-color:var(--pink);box-shadow:0 0 0 3px #d94d8318}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:22px 0}
-.food{padding:18px 8px;border:1px solid #f2dce5;border-radius:16px;background:#fffafd;cursor:pointer;font-size:14px}
-.food span{display:block;font-size:30px;margin-bottom:8px}
-.food.selected{border:2px solid var(--pink);background:#fff0f6;color:var(--deep)}
-.note{font:12px Arial,sans-serif;color:#aa8798}
-.summary{background:#fff4f8;border-radius:18px;padding:20px;text-align:left;margin:22px 0}
-.summary p{margin:8px 0}
-#toast{min-height:22px;color:var(--deep);font-size:13px;margin-top:12px}
-.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.heart{position:absolute;bottom:-30px;animation:float 5s linear forwards;opacity:.75}
-@keyframes float{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
-@media(max-width:430px){.grid{grid-template-columns:repeat(2,1fr)}.card{border-radius:22px}}
+input,textarea{width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fffafd;color:var(--ink);font:16px Arial,"Noto Sans Bengali",sans-serif}
+textarea{resize:vertical;min-height:80px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.chip{padding:9px 15px;font-size:13px;background:#fffafd;border:1px solid var(--line);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.food{padding:16px 6px;border:2px solid #f6e0e9;border-radius:18px;background:#fffafd;color:var(--ink);font-size:13px}
+.food span{display:block;font-size:30px;margin-bottom:6px}
+.selected{border-color:var(--pink)!important;background:#ffe8f1!important;color:var(--deep)!important;box-shadow:0 6px 16px #d94d8328}
+.ticket{background:#fff4f8;border:2px dashed #eaa9c3;border-radius:20px;padding:18px 20px;text-align:left;margin:20px 0}
+.ticket p{margin:8px 0;overflow-wrap:anywhere}
+#countdown{font-weight:700;color:var(--deep)}
+.msg{min-height:22px;color:var(--deep);font:700 13px Arial,"Noto Sans Bengali",sans-serif;margin-top:10px}
+.note{font:12px Arial,"Noto Sans Bengali",sans-serif;color:#a47f91}
+.fx{position:fixed;pointer-events:none;z-index:2}
+.heart{bottom:-40px;animation:float 6s linear forwards;opacity:.6;z-index:0}
+@keyframes float{to{transform:translateY(-112vh) rotate(30deg);opacity:0}}
+.confetti{animation:burst 1.3s cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(max-width:400px){.grid{gap:8px}.food span{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fx{display:none}}
 </style>
 </head>
 <body>
-<div class="hearts" id="hearts"></div>
 <main class="card">
-  <div class="progress" aria-label="Progress"><i class="dot active"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
   <section id="step1">
     <div class="eyebrow">A little question for you</div>
     <div class="emoji">💌</div>
-    <h1>আমার সাথে একটা date-এ যাবে?</h1>
-    <p>একটু ভালো সময়, কিছু গল্প আর তোমার পছন্দের খাবার… sounds nice? 🌷</p>
+    <h1 id="question">আমার সাথে একটা date-এ যাবে?</h1>
+    <p>একটু ভালো সময়, কিছু গল্প আর তোমার পছন্দের খাবার… sounds nice? 🌷</p>
     <div class="actions">
-      <button class="primary" onclick="go(2)">হ্যাঁ, যাবো! 💗</button>
-      <button class="secondary" id="noBtn" onmouseenter="moveNo()" onclick="moveNo()">না 🙈</button>
+      <button class="primary" id="yesBtn">হ্যাঁ, যাবো! 💗</button>
+      <button class="secondary" id="noBtn">না 🙈</button>
     </div>
-    <p class="note">P.S. “না” button-টা একটু shy!</p>
+    <div class="msg" id="noMsg" aria-live="polite"></div>
   </section>
 
   <section id="step2" class="hidden">
     <div class="eyebrow">Step 01 · Make a plan</div>
-    <h1>কবে তুমি free?</h1>
-    <p>তোমার convenient date আর time select করো।</p>
-    <div class="field"><label for="date">Date 📅</label><input type="date" id="date"></div>
-    <div class="field"><label for="time">কয়টার সময়?</label><input type="time" id="time" value="19:00"></div>
-    <div class="actions"><button class="secondary" onclick="go(1)">Back</button><button class="primary" onclick="nextDate()">Okay, next →</button></div>
+    <h1>কবে তুমি free? 📅</h1>
+    <div class="field"><label for="date">Date</label><input type="date" id="date"></div>
+    <div class="field"><label for="time">কয়টার সময়?</label><input type="time" id="time" value="17:00"></div>
+    <div class="field"><label for="place">কোথায় যেতে চাও? (optional)</label><input type="text" id="place" maxlength="80" placeholder="যেমন: লেকের পাড়, café…"></div>
+    <div class="msg" id="dateMsg" aria-live="polite"></div>
+    <div class="actions"><button class="secondary" data-go="1">Back</button><button class="primary" id="dateNext">Next →</button></div>
   </section>
 
   <section id="step3" class="hidden">
     <div class="eyebrow">Step 02 · Food mood</div>
-    <h1>কি খেতে ইচ্ছা করছে? 🍓</h1>
+    <h1>কী খেতে ইচ্ছা করছে? 🍓</h1>
     <p>একাধিক choose করতে পারো!</p>
-    <div class="grid" id="foods">
-      <div class="food" onclick="toggleFood(this,'Pizza')"><span>🍕</span>Pizza</div>
-      <div class="food" onclick="toggleFood(this,'Sushi')"><span>🍣</span>Sushi</div>
-      <div class="food" onclick="toggleFood(this,'Burger')"><span>🍔</span>Burger</div>
-      <div class="food" onclick="toggleFood(this,'Pasta')"><span>🍝</span>Pasta</div>
-      <div class="food" onclick="toggleFood(this,'Tacos')"><span>🌮</span>Tacos</div>
-      <div class="food" onclick="toggleFood(this,'Ramen')"><span>🍜</span>Ramen</div>
-      <div class="food" onclick="toggleFood(this,'Coffee')"><span>☕</span>Coffee</div>
-      <div class="food" onclick="toggleFood(this,'Ice cream')"><span>🍦</span>Ice cream</div>
-      <div class="food" onclick="toggleFood(this,'তোমার choice')"><span>💞</span>Your choice</div>
-    </div>
-    <div class="actions"><button class="secondary" onclick="go(2)">Back</button><button class="primary" onclick="go(4)">Next →</button></div>
+    <div class="grid" id="foods"></div>
+    <div class="field"><label for="message">কিছু বলতে চাও? 💬 (optional)</label><textarea id="message" maxlength="300" placeholder="তোমার মনের কথা…"></textarea></div>
+    <div class="actions"><button class="secondary" data-go="2">Back</button><button class="primary" data-go="4">Next →</button></div>
   </section>
 
   <section id="step4" class="hidden">
     <div class="eyebrow">One last thing</div>
     <div class="emoji">💝</div>
     <h1>It's a date!</h1>
-    <p>তাহলে plan almost final. নিচে তোমার date details দেখে নাও।</p>
-    <div class="summary" id="summary"></div>
-    <p>“সময়মতো ready থেকো, বাকিটা আমি দেখছি!” 🚗</p>
-    <div class="actions"><button class="secondary" onclick="go(3)">Edit plan</button><button class="primary" id="sendBtn" onclick="sendPlan()">Send plan to my email 💌</button></div>
-    <div id="toast" aria-live="polite"></div>
-    <p class="note">Submit করলে date plan সরাসরি email-এ চলে যাবে।</p>
-    <button class="secondary" style="margin-top:12px" onclick="restart()">Start over ↻</button>
+    <div id="countdown"></div>
+    <div class="ticket" id="summary"></div>
+    <p>“সময়মতো ready থেকো, বাকিটা আমি দেখছি!” 🚗</p>
+    <div class="actions">
+      <button class="primary" id="sendBtn">Plan পাঠিয়ে দাও 💌</button>
+      <button class="secondary" id="calBtn">Calendar-এ রাখো 🗓️</button>
+    </div>
+    <div class="msg" id="toast" aria-live="polite"></div>
+    <div class="actions"><button class="secondary" data-go="3">Edit plan</button><button class="secondary" id="restartBtn">Start over ↻</button></div>
+  </section>
+
+  <section id="stepNo" class="hidden">
+    <div class="emoji">🌷</div>
+    <h1>ঠিক আছে, কোনো চাপ নেই</h1>
+    <p>সৎ উত্তর দেওয়ার জন্য ধন্যবাদ। ভালো থেকো!</p>
+    <div class="actions"><button class="secondary" data-go="1">ভুল করে চাপ দিয়েছি</button></div>
   </section>
 </main>
+
 <script>
-// EmailJS setup: এই ৩টি value EmailJS dashboard থেকে বসাতে হবে।
+// EmailJS setup
 const EMAILJS_PUBLIC_KEY = "goMIxMyBuptJl_dnH";
 const EMAILJS_SERVICE_ID = "service_dsoe1up";
 const EMAILJS_TEMPLATE_ID = "template_eco3twe";
 
-let selectedFoods=[];
-if (window.emailjs && !EMAILJS_PUBLIC_KEY.startsWith("YOUR_")) {
-  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-}
-const today=new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
-document.getElementById('date').min=today.toISOString().slice(0,10);
+const $ = id => document.getElementById(id);
+if (window.emailjs) emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+// Link-এ ?name=Mim দিলে নাম দেখাবে
+const guest = (new URLSearchParams(location.search).get('name') || '').trim().slice(0,30);
+if (guest) $('question').textContent = `${guest}, আমার সাথে একটা date-এ যাবে?`;
+
+const foods = [['🍕','Pizza'],['🍔','Burger'],['🍗','Fried chicken'],['🍛','Biryani'],['🍝','Pasta'],['🥟','Fuchka'],['☕','Coffee'],['🍦','Ice cream'],['💞','তোমার choice']];
+const selected = new Set();
+foods.forEach(([icon,name]) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'food'; b.setAttribute('aria-pressed','false');
+  const s = document.createElement('span'); s.textContent = icon;
+  b.append(s, name);
+  b.onclick = () => {
+    selected.has(name) ? selected.delete(name) : selected.add(name);
+    b.classList.toggle('selected', selected.has(name));
+    b.setAttribute('aria-pressed', selected.has(name));
+  };
+  $('foods').append(b);
+});
+
+const pad = n => String(n).padStart(2,'0');
+const localDate = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+$('date').min = localDate(new Date());
+
 function go(n){
-  for(let i=1;i<=4;i++)document.getElementById('step'+i).classList.toggle('hidden',i!==n);
-  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i<n));
-  if(n===4)renderSummary();
+  ['1','2','3','4','No'].forEach(k => $('step'+k).classList.toggle('hidden', k !== String(n)));
+  $('bar').style.width = (n === 'No' ? 100 : n*25) + '%';
+  if (n === 4) renderSummary();
+  scrollTo({top:0, behavior:'smooth'});
 }
-function moveNo(){
- const b=document.getElementById('noBtn');
- const x=(Math.random()-.5)*230, y=(Math.random()-.5)*90;
- b.style.transform=`translate(${x}px,${y}px)`;
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+  if (b.dataset.go === '1') resetNo();
+  go(Number(b.dataset.go));
+});
+
+// "না" button: কয়েকবার পালাবে, তারপর ধরা দেবে
+const noLines = ['আরেকবার ভাবো 🥺','সত্যিই? 👀','ফুচকাও খাওয়াবো! 🥟','“হ্যাঁ” button-টা দেখেছো? 💗','আচ্ছা, এবার চাপতে পারো। উত্তর তোমার 🌷'];
+let tries = 0;
+function dodge(){
+  const x = (Math.random()-.5) * Math.min(200, innerWidth*.45);
+  const y = (Math.random()-.5) * 70;
+  $('noBtn').style.transform = `translate(${x}px,${y}px)`;
+  $('noMsg').textContent = noLines[tries++];
+  $('yesBtn').style.fontSize = (15 + tries*2) + 'px';
 }
-function nextDate(){
- const d=document.getElementById('date').value;
- if(!d){alert('একটা date select করো 😊');return}
- if(d<today.toISOString().slice(0,10)){alert('Past date হবে না 😅');return}
- go(3);
+$('noBtn').addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && tries < noLines.length) dodge(); });
+$('noBtn').onclick = () => {
+  if (tries < noLines.length) return dodge();
+  go('No');
+};
+function resetNo(){
+  tries = 0; $('noBtn').style.transform = ''; $('yesBtn').style.fontSize = ''; $('noMsg').textContent = '';
 }
-function toggleFood(el,name){
- el.classList.toggle('selected');
- selectedFoods=selectedFoods.includes(name)?selectedFoods.filter(x=>x!==name):[...selectedFoods,name];
+
+function fx(cls, text){
+  const el = document.createElement('span');
+  el.className = 'fx ' + cls; el.textContent = text;
+  document.body.append(el);
+  return el;
+}
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function celebrate(){
+  for (let i=0;i<50;i++){
+    const el = fx('confetti', pick(['💗','💕','✨','🌸','🎉']));
+    el.style.left = '50%'; el.style.top = '55%';
+    el.style.setProperty('--x', (Math.random()-.5)*innerWidth+'px');
+    el.style.setProperty('--y', (Math.random()-.6)*innerHeight+'px');
+    el.style.setProperty('--r', Math.random()*360+'deg');
+    setTimeout(() => el.remove(), 1400);
+  }
+}
+$('yesBtn').onclick = () => { celebrate(); go(2); };
+
+const chosen = () => new Date(`${$('date').value}T${$('time').value}`);
+$('dateNext').onclick = () => {
+  let error = '';
+  if (!$('date').value || !$('time').value) error = 'Date আর time দুটোই select করো 😊';
+  else if (chosen() < new Date()) error = 'এই সময়টা পার হয়ে গেছে 😅';
+  $('dateMsg').textContent = error;
+  if (!error) go(3);
+};
+
+function details(){
+  const d = chosen();
+  return {
+    date: d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
+    time: d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
+    place: $('place').value.trim() || 'পরে ঠিক করবো',
+    food: [...selected].join(', ') || 'তোমার choice',
+    message: $('message').value.trim() || '—',
+    name: guest || '—'
+  };
 }
 function planText(){
- const d=document.getElementById('date').value;
- const date=new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const t=document.getElementById('time').value;
- const time=new Date('2000-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
- return `💗 It's a date!\n📅 When: ${date}\n🕖 Time: ${time}\n🍽️ Food: ${selectedFoods.length?selectedFoods.join(', '):'তোমার choice'}\n\nতাহলে দেখা হচ্ছে! ✨`;
+  const p = details();
+  return `💗 It's a date!\n📅 When: ${p.date}\n🕖 Time: ${p.time}\n📍 Place: ${p.place}\n🍽️ Food: ${p.food}\n💬 Note: ${p.message}`;
 }
 function renderSummary(){
- const lines=planText().split('\n');
- document.getElementById('summary').innerHTML=lines.map(x=>`<p>${x.replaceAll('&','&amp;').replaceAll('<','&lt;')}</p>`).join('');
+  $('summary').replaceChildren(...planText().split('\n').map(line => {
+    const el = document.createElement('p'); el.textContent = line; return el;
+  }));
+  const day = new Date($('date').value + 'T00:00');
+  const days = Math.round((day - new Date().setHours(0,0,0,0)) / 86400000);
+  $('countdown').textContent = days === 0 ? 'আজই দেখা হচ্ছে! 🥰' : days === 1 ? 'আগামীকাল দেখা হচ্ছে! ✨' : `আর মাত্র ${days.toLocaleString('bn-BD')} দিন বাকি ⏳`;
+  $('sendBtn').disabled = false;
+  $('sendBtn').textContent = 'Plan পাঠিয়ে দাও 💌';
+  $('toast').textContent = '';
 }
-async function sendPlan(){
- const toast=document.getElementById('toast');
- const btn=document.getElementById('sendBtn');
- if ([EMAILJS_PUBLIC_KEY,EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID].some(v=>v.startsWith("YOUR_"))) {
-   toast.textContent='Email setup বাকি আছে। আগে EmailJS-এর তিনটি ID বসাতে হবে।';
-   return;
- }
- if (!window.emailjs) {
-   toast.textContent='Email service load হয়নি। Internet connection check করে আবার চেষ্টা করো।';
-   return;
- }
- btn.disabled=true;
- btn.textContent='Sending...';
- toast.textContent='তোমার date plan email-এ পাঠানো হচ্ছে…';
- const d=document.getElementById('date').value;
- const date=new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const t=document.getElementById('time').value;
- const time=new Date('2000-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
- const params={
-   date: date,
-   time: time,
-   food: selectedFoods.length?selectedFoods.join(', '):'তোমার choice',
-   plan: planText()
- };
- try{
-   await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,params);
-   toast.textContent='Sent successfully! তোমার Gmail inbox check করো 💗';
-   btn.textContent='Sent ✓';
- }catch(err){
-   console.error(err);
-   toast.textContent='Email পাঠানো যায়নি। EmailJS settings ও internet connection check করো।';
-   btn.disabled=false;
-   btn.textContent='Try again 💌';
- }
-}
-function restart(){
- selectedFoods=[];document.querySelectorAll('.food').forEach(x=>x.classList.remove('selected'));
- document.getElementById('date').value='';document.getElementById('time').value='19:00';
- document.getElementById('noBtn').style.transform='';document.getElementById('toast').textContent='';go(1);
-}
-setInterval(()=>{const h=document.createElement('span');h.className='heart';h.textContent=['💗','💕','♡','✨'][Math.floor(Math.random()*4)];h.style.left=Math.random()*100+'%';h.style.fontSize=(14+Math.random()*18)+'px';document.getElementById('hearts').appendChild(h);setTimeout(()=>h.remove(),5000)},850);
+
+$('sendBtn').onclick = async () => {
+  const btn = $('sendBtn'), toast = $('toast');
+  if (!window.emailjs){
+    toast.textContent = 'Email service load হয়নি। Internet check করে page reload দাও।';
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'Sending…'; toast.textContent = '';
+  try{
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {...details(), plan: planText()});
+    btn.textContent = 'Sent ✓';
+    toast.textContent = 'Plan পৌঁছে গেছে 💗';
+    celebrate();
+  }catch(err){
+    console.error(err);
+    btn.disabled = false; btn.textContent = 'Try again 💌';
+    toast.textContent = 'পাঠানো যায়নি। একটু পরে আবার চেষ্টা করো।';
+  }
+};
+
+$('calBtn').onclick = () => {
+  const stamp = d => d.toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+  const esc = s => s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
+  const start = chosen(), end = new Date(start.getTime() + 2*3600000);
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//date-invite//EN','BEGIN:VEVENT',
+    `UID:${Date.now()}@date-invite`,`DTSTAMP:${stamp(new Date())}`,`DTSTART:${stamp(start)}`,`DTEND:${stamp(end)}`,
+    'SUMMARY:Date 💗',`LOCATION:${esc(details().place)}`,`DESCRIPTION:${esc(planText())}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  a.download = 'our-date.ics';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+$('restartBtn').onclick = () => {
+  selected.clear();
+  document.querySelectorAll('.food').forEach(x => { x.classList.remove('selected'); x.setAttribute('aria-pressed','false'); });
+  ['date','place','message','dateMsg'].forEach(id => { $(id).value = ''; });
+  $('dateMsg').textContent = '';
+  $('time').value = '17:00';
+  resetNo(); go(1);
+};
+
+setInterval(() => {
+  if (document.hidden) return;
+  const h = fx('heart', pick(['💗','💕','♡','🌸']));
+  h.style.left = Math.random()*100 + '%';
+  h.style.fontSize = (13 + Math.random()*16) + 'px';
+  setTimeout(() => h.remove(), 6000);
+}, 900);
 </script>
 </body>
 </html>
