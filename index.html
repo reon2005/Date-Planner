@@ -92,7 +92,7 @@ h1{color:#8c1f4c}
     <div class="eyebrow">I have a little question…</div>
     <svg class="art" viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="26" width="80" height="56" rx="7" fill="#f7c9b8" stroke="#8c1f4c" stroke-width="2.5"/><path d="M12 30l38 30 38-30M12 79l29-27M88 79L59 52" fill="none" stroke="#8c1f4c" stroke-width="2.5"/><use href="#love" transform="translate(35 41) scale(1.25)" fill="#c2396a"/></svg>
     <h1 id="question">Will you go on a date with me?</h1>
-    <p>Good food, long talks, and an evening that’s just ours.</p>
+    <p>Good food, long talks, and a little time that’s just ours.</p>
     <div class="field"><label for="name">Write your name</label><input type="text" id="name" maxlength="30" placeholder="Write your name here" autocomplete="name"></div>
     <div class="msg" id="nameMsg" aria-live="polite"></div>
     <div class="actions">
@@ -106,7 +106,7 @@ h1{color:#8c1f4c}
     <div class="eyebrow">Let’s make a plan</div>
     <h1>When are you free?</h1>
     <div class="field"><label for="date">Date</label><input type="date" id="date"></div>
-    <div class="field"><label for="time">What time?</label><input type="time" id="time" value="17:00"></div>
+    <div class="field"><label for="time">What time?</label><input type="time" id="time"></div>
     <div class="field"><label for="place">Where shall we go? (optional)</label>
       <div class="chips" id="places"></div>
       <input type="text" id="place" maxlength="80" placeholder="Or somewhere else? Write it here"></div>
@@ -134,7 +134,6 @@ h1{color:#8c1f4c}
     <p>“Just show up with your smile. I’ll take care of the rest.”</p>
     <div class="actions">
       <button class="primary" id="sendBtn">Send our plan</button>
-      <button class="secondary" id="calBtn">Save to calendar</button>
     </div>
     <div class="msg" id="toast" aria-live="polite"></div>
     <div class="actions"><button class="secondary" data-go="3">Edit plan</button><button class="secondary" id="restartBtn">Start over ↻</button></div>
@@ -329,27 +328,13 @@ async function sendPlan(){
 }
 $('sendBtn').onclick = sendPlan;
 
-$('calBtn').onclick = () => {
-  const stamp = d => d.toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
-  const esc = s => s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
-  const start = chosen(), end = new Date(start.getTime() + 2*3600000);
-  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//date-invite//EN','BEGIN:VEVENT',
-    `UID:${Date.now()}@date-invite`,`DTSTAMP:${stamp(new Date())}`,`DTSTART:${stamp(start)}`,`DTEND:${stamp(end)}`,
-    'SUMMARY:Date',`LOCATION:${esc(details().place)}`,`DESCRIPTION:${esc(planText())}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
-  a.download = 'our-date.ics';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-
 $('restartBtn').onclick = () => {
   selected.clear();
   document.querySelectorAll('.food').forEach(x => { x.classList.remove('selected'); x.setAttribute('aria-pressed','false'); });
   clearChips();
   ['name','date','place','customFood','message','dateMsg'].forEach(id => { $(id).value = ''; });
   $('dateMsg').textContent = '';
-  $('time').value = '17:00';
+  $('time').value = '';
   resetNo(); go(1);
 };
 
